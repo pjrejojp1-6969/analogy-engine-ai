@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnalogyEngine AI — Learn Anything Through Your Hobbies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Periwinkle Sidebar (inspired by analytics dashboard UI) -->
+    <aside class="sidebar">
+      <div class="brand-card">
+        <div class="brand-avatar">AE</div>
+        <div class="brand-info">
+          <div class="brand-name">AnalogyEngine AI</div>
+          <div class="brand-sub" id="sidebarEngineStatus">Offline Demo Ready</div>
+        </div>
+        <span class="brand-badge" id="sidebarCountBadge">1</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span> Dashboard
+        </button>
+        <button class="nav-item" data-view="library">
+          <span class="nav-icon">📚</span> Saved Analogies
+        </button>
+        <button class="nav-item" data-view="mappings">
+          <span class="nav-icon">🧩</span> Mapping Bank
+        </button>
+        <div class="nav-divider">POPULAR HOBBIES</div>
+        <button class="nav-item hobby-shortcut" data-hobby="Cricket">
+          <span class="nav-icon">🏏</span> Cricket Lens
+        </button>
+        <button class="nav-item hobby-shortcut" data-hobby="Gaming">
+          <span class="nav-icon">🎮</span> Gaming Lens
+        </button>
+        <button class="nav-item hobby-shortcut" data-hobby="Cooking">
+          <span class="nav-icon">🍳</span> Cooking Lens
+        </button>
+        <button class="nav-item hobby-shortcut" data-hobby="Chess">
+          <span class="nav-icon">♟️</span> Chess Lens
+        </button>
+        <button class="nav-item hobby-shortcut" data-hobby="Music">
+          <span class="nav-icon">🎧</span> Music Lens
+        </button>
+        <div class="nav-divider">CONFIGURATION</div>
+        <button class="nav-item" id="openSettingsNav">
+          <span class="nav-icon">🔑</span> API Settings
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div>
+          <h1 class="greeting">Hi, welcome back! <span class="greeting-sub">Turn complex concepts into analogies tailored to your hobbies.</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-light" id="btnApiSettings">🔑 API Key</button>
+          <button class="btn btn-light" id="btnUploadTrigger">📄 Upload Notes</button>
+          <input type="file" id="fileUploadInput" accept=".txt,.pdf" hidden />
+          <button class="btn btn-teal" id="btnNewAnalogy">+ New Analogy</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD & STUDIO -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="dashboard-top-grid">
+          <!-- Left Column: 4 Color-Coded KPI Cards -->
+          <div class="kpi-stack">
+            <div class="kpi-card kpi-yellow">
+              <div class="kpi-text">
+                <span class="kpi-label">Total Analogies</span>
+                <div class="kpi-value" id="statTotalAnalogies">0</div>
+                <span class="kpi-meta">Saved in SQLite</span>
+              </div>
+              <div class="kpi-icon-circle">💡</div>
+            </div>
+
+            <div class="kpi-card kpi-crimson">
+              <div class="kpi-text">
+                <span class="kpi-label">Concepts Mapped</span>
+                <div class="kpi-value" id="statTotalMappings">0</div>
+                <span class="kpi-meta">Term-to-hobby links</span>
+              </div>
+              <div class="kpi-icon-circle">🧩</div>
+            </div>
+
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-text">
+                <span class="kpi-label">Avg Clarity Score</span>
+                <div class="kpi-value" id="statAvgClarity">0%</div>
+                <span class="kpi-meta">Flesch-Kincaid clarity</span>
+              </div>
+              <div class="kpi-icon-circle">📊</div>
+            </div>
+
+            <div class="kpi-card kpi-green">
+              <div class="kpi-text">
+                <span class="kpi-label">Starred Favorites</span>
+                <div class="kpi-value" id="statStarred">0</div>
+                <span class="kpi-meta">Bookmarked analogies</span>
+              </div>
+              <div class="kpi-icon-circle">⭐</div>
+            </div>
+          </div>
+
+          <!-- Right Column: Main Analogy Studio Card -->
+          <div class="card studio-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Analogy Studio</h2>
+                <p class="card-subtitle">Enter any tough topic and pick your favorite hobby lens.</p>
+              </div>
+              <span class="pill pill-soft" id="activeEnginePill">Mode: Offline Fallback</span>
+            </div>
+
+            <form id="analogyForm" class="studio-form">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label for="conceptInput">Complex Concept or Study Note</label>
+                  <textarea id="conceptInput" rows="2" placeholder="e.g., Quantum Superposition, Docker Containers, Gradient Descent, or paste a paragraph..." required></textarea>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="hobbyInput">Your Hobby / Interest</label>
+                  <input type="text" id="hobbyInput" value="Cricket" placeholder="Cricket, Cooking, Gaming, Chess..." required />
+                </div>
+                <div class="form-group flex-1">
+                  <label for="depthSelect">Explanation Depth</label>
+                  <select id="depthSelect">
+                    <option value="quick_hook">Quick Hook (ELI5)</option>
+                    <option value="balanced" selected>Balanced Story</option>
+                    <option value="exam_ready">Exam / Interview Ready</option>
+                  </select>
+                </div>
+                <div class="form-group submit-col">
+                  <label>&nbsp;</label>
+                  <button type="submit" class="btn btn-primary full-width" id="btnGenerate">
+                    ✨ Generate Analogy
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Output Display -->
+            <div id="resultContainer" class="result-box hidden">
+              <div class="result-top">
+                <div>
+                  <span class="hobby-tag" id="resHobby">Cricket</span>
+                  <span class="clarity-tag" id="resClarity">Clarity: 80/100</span>
+                </div>
+                <div class="result-actions">
+                  <button class="btn-icon" id="resStarBtn" title="Star Analogy">☆</button>
+                  <button class="btn-icon" id="resCopyBtn" title="Copy Analogy">📋</button>
+                </div>
+              </div>
+
+              <h3 class="result-headline" id="resHeadline"></h3>
+              <div class="result-story" id="resStory"></div>
+
+              <div class="result-grid">
+                <div class="sub-panel">
+                  <h4>🧩 Concept-to-Hobby Map</h4>
+                  <div id="resMappings" class="mapping-list"></div>
+                </div>
+                <div class="sub-panel">
+                  <h4>✅ Key Takeaways</h4>
+                  <ul id="resTakeaways" class="bullet-list"></ul>
+                  <h4 class="mt-12">⚠️ Where the Analogy Breaks Down</h4>
+                  <ul id="resLimits" class="bullet-list warn-list"></ul>
+                </div>
+              </div>
+
+              <div class="quiz-banner" id="resQuizBox">
+                <strong>🎯 Quick Check:</strong> <span id="resQuiz"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Recent Analogies Table + Quick Presets -->
+        <div class="dashboard-bottom-grid">
+          <div class="card table-card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Analogies</h2>
+              <button class="link-btn" id="viewAllLibraryBtn">View All →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Concept</th>
+                    <th>Hobby Lens</th>
+                    <th>Status</th>
+                    <th>Clarity</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card presets-card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Presets</h2>
+              <span class="card-subtitle">1-click demos</span>
+            </div>
+            <div id="presetsList" class="presets-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SAVED LIBRARY -->
+      <section id="view-library" class="view-section">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h2 class="card-title">Saved Analogies Library</h2>
+              <p class="card-subtitle">Search, filter, star, or reopen any past explanation.</p>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="librarySearch" placeholder="Search concepts or hobbies..." />
+              <label class="checkbox-label">
+                <input type="checkbox" id="libraryStarredOnly" /> Starred only
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Concept</th>
+                  <th>Hobby</th>
+                  <th>Headline</th>
+                  <th>Clarity</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="libraryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MAPPING BANK -->
+      <section id="view-mappings" class="view-section">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h2 class="card-title">Concept-to-Hobby Mapping Bank</h2>
+              <p class="card-subtitle">Every technical term you have translated into your hobbies.</p>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="mappingSearch" placeholder="Filter technical terms..." />
+            </div>
+          </div>
+          <div id="mappingBankGrid" class="mapping-bank-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔑 Google Gemini API Settings</h3>
+        <button class="btn-icon" id="closeSettingsModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Paste your free Google Gemini API key from <strong>aistudio.google.com/apikey</strong>.
+        It is stored only in your browser's localStorage and sent via header. Leave blank to use Offline Demo Mode.
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="modal-input" />
+      <div class="modal-actions">
+        <button class="btn btn-light" id="clearApiKeyBtn">Clear Key</button>
+        <button class="btn btn-teal" id="saveApiKeyBtn">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
